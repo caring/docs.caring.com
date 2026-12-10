@@ -301,7 +301,7 @@
       <div class="dark-box"></div>
       <div class="content">
         <h1 id='json-api-introduction'>JSON API Introduction</h1>
-<p>Caring.com provides a JSON API over HTTPS. Examples are provided for shell assuming basic usage of Curl. Other language exmaples can be provided if requested.</p>
+<p>Caring.com provides a JSON API over HTTPS. Examples are provided for shell assuming basic usage of Curl. Other language examples can be provided if requested.</p>
 
 <p>You can report API bugs with <a href="https://github.com/caring/docs.caring.com/issues">github issues</a></p>
 <h1 id='authentication'>Authentication</h1>
@@ -324,14 +324,14 @@
 You must replace <code>TOKEN_VALUE</code> with your API key.
 </aside>
 <h1 id='testing-sandbox'>Testing Sandbox</h1>
-<p>For testing and debugging, we maintain a fully featured testing sandbox. To use the sandbox replace the hostname <code>dir.caring.com</code> with <code>sandbox-dir.caring.com</code>.</p>
+<p>For testing and debugging, we maintain a fully featured testing sandbox. To use the sandbox replace the hostname <code>dir.caring.com</code> with <code>sandbox-dir.caring.com</code>. Lead statuses have their own sandbox endpoint, listed under <a href="#creating-a-lead-status">Creating a Lead Status</a>.</p>
 
 <blockquote>
 <p>Example request to the Sandbox environment:</p>
 </blockquote>
 <pre class="highlight shell tab-shell"><code>curl <span class="s2">"https://sandbox-dir.caring.com/api/v2/example.json"</span> -H <span class="s2">"Caring-Partner: TOKEN_VALUE"</span>
 </code></pre><h1 id='error-codes'>Error Codes</h1>
-<aside class="notice">These are not all, but some of the error codes you can get from us for varying reasons.</aside>
+<aside class="notice">These are some, but not all, of the error codes you can get from us for varying reasons.</aside>
 
 <p>The Caring.com JSON API uses the following error codes:</p>
 
@@ -350,8 +350,12 @@ You must replace <code>TOKEN_VALUE</code> with your API key.
 <td>Unauthorized -- Your API key is wrong, or you&#39;re trying to be sneaky.</td>
 </tr>
 <tr>
+<td>403</td>
+<td>Forbidden -- Your API key is valid but is not enabled for this endpoint. Contact us to enable it.</td>
+</tr>
+<tr>
 <td>404</td>
-<td>Not Found -- not found.</td>
+<td>Not Found -- The requested resource was not found.</td>
 </tr>
 <tr>
 <td>406</td>
@@ -359,11 +363,11 @@ You must replace <code>TOKEN_VALUE</code> with your API key.
 </tr>
 <tr>
 <td>422</td>
-<td>Unprocessable Entity -- There was an validation error in your request. See the returned error messages.</td>
+<td>Unprocessable Entity -- There was a validation error in your request. See the returned error messages.</td>
 </tr>
 <tr>
 <td>500</td>
-<td>Internal Server Error -- We had a problem with our server. Try again later.</td>
+<td>Internal Server Error -- Our server encountered an unexpected condition that prevented it from fulfilling the request. Try again later.</td>
 </tr>
 <tr>
 <td>503</td>
@@ -510,7 +514,7 @@ You must replace <code>TOKEN_VALUE</code> with your API key.
 
 <p>(replace <code>12341234</code> with the ID of the resource you wish to query)</p>
 <h1 id='leads'>Leads</h1>
-<p>A lead is the record for tracking customer interest for a resosource in the Caring.com catalog. For tracking we allow an <code>affiliate_lead_id</code> parameter to be passed so you can conveneiently use your internal record IDs to lookup a lead record or provide a status updates.</p>
+<p>A lead is the record for tracking customer interest for a resource in the Caring.com catalog. For tracking we allow an <code>affiliate_lead_id</code> parameter to be passed so you can conveniently use your internal record IDs to look up a lead record.</p>
 <h2 id='creating-a-lead'>Creating a Lead</h2><h3 id='http-request'>HTTP Request</h3>
 <p><code>POST https://dir.caring.com/api/v2/leads.json</code></p>
 <pre class="highlight shell tab-shell"><code>curl <span class="s2">"https://dir.caring.com/api/v2/leads.json"</span> <span class="se">\</span>
@@ -793,90 +797,94 @@ You must replace <code>TOKEN_VALUE</code> with your API key.
 </tr>
 </tbody></table>
 <h1 id='lead-statuses'>Lead Statuses</h1>
-<p>A Lead Status is a record for tracking the progress of a lead. We&#39;re interested in as much detail as you can provide. See <a href="#allowed-status-and-sub-status">See Allowed Statuses</a> below to map your CRM statuses and Events on to Caring.com Lead Statuses.</p>
+<p>A Lead Status tells us how a lead we sent you is progressing. Send one each time the lead moves forward in your CRM, for example when a tour is scheduled or the person moves in. Use the <a href="#allowed-status-and-sub-status">Allowed Status and Sub-Status</a> table below to map your CRM statuses on to Caring.com statuses.</p>
 <h2 id='creating-a-lead-status'>Creating a Lead Status</h2><h3 id='http-request'>HTTP Request</h3>
 <p><code>POST https://dir.caring.com/api/v2/lead-status.json</code></p>
+
+<p>Sandbox: For testing lead statuses, use our staging environment: <code>POST https://stag-dir.caring.com/api/v2/lead-status.json</code></p>
 <pre class="highlight shell tab-shell"><code>curl <span class="s2">"https://dir.caring.com/api/v2/lead-status.json"</span> <span class="se">\</span>
   -H <span class="s2">"Caring-Partner: TOKEN_VALUE"</span> <span class="se">\</span>
+  -H <span class="s2">"Content-Type: application/json"</span> <span class="se">\</span>
   -d <span class="s1">'{
         "lead_id": "1234",
         "status": "valid_lead",
         "sub_status": "timeframe_30",
         "notes": "After speaking with the customer, they will likely be moving within 30 days."
     }'</span>
-</code></pre><h3 id='request-attributes'>Request Attributes</h3>
+</code></pre>
+<p>Set the <code>Content-Type</code> header to match the body: <code>application/json</code> for JSON, or <code>application/x-www-form-urlencoded</code> for form data.</p>
+<h3 id='request-attributes'>Request Attributes</h3>
 <table><thead>
 <tr>
 <th>Parameter</th>
 <th>Type</th>
+<th>Required</th>
 <th>Description</th>
 </tr>
 </thead><tbody>
 <tr>
 <td>lead_id</td>
 <td>String</td>
-<td>The id returned of the lead created on the API</td>
+<td>Yes, unless <code>affiliate_lead_id</code> is sent</td>
+<td>The id of the lead, as sent to you by Caring.com. Send it as a string, for example <code>&quot;1234&quot;</code>.</td>
 </tr>
 <tr>
 <td>affiliate_lead_id</td>
 <td>String</td>
-<td>The id of the lead in your system. If you passed us this field on creation, you may use this param in place of <code>lead_id</code> for sending statuses. Normally, prefer <code>lead_id</code></td>
+<td>Yes, unless <code>lead_id</code> is sent</td>
+<td>The id of the lead in your own system, if it was given to Caring.com when the lead was created. If you send both ids, <code>affiliate_lead_id</code> is tried first. Normally, prefer <code>lead_id</code>.</td>
 </tr>
 <tr>
 <td>status</td>
 <td>String</td>
-<td>One of the allowed lead statuses. <a href="#allowed-status-and-sub-status">See Allowed Statuses</a></td>
+<td>Yes</td>
+<td>One of the allowed lead statuses, in lower case. <a href="#allowed-status-and-sub-status">See Allowed Statuses</a></td>
 </tr>
 <tr>
 <td>sub_status</td>
 <td>String</td>
-<td>A more granular reason for the lead status. <a href="#allowed-status-and-sub-status">See Allowed Statuses</a></td>
+<td>Depends on status</td>
+<td>A more granular reason for the lead status. Leave it out for statuses that have no sub-status. Do not send <code>&quot;N/A&quot;</code>. <a href="#allowed-status-and-sub-status">See Allowed Statuses</a></td>
 </tr>
 <tr>
 <td>tour_time</td>
 <td>DateTime String</td>
-<td>An Hour of Day and a Date separated by a space. Ex: <code>07:00 01/31/2019</code>, <code>13:00 12/25/2019</code></td>
+<td>No</td>
+<td>The tour&#39;s time and date: a 24-hour time and a <code>MM/DD/YYYY</code> date separated by a space. Ex: <code>07:00 01/31/2019</code>, <code>13:00 12/25/2019</code>. A value in any other format is rejected and the status is not saved.</td>
 </tr>
 <tr>
 <td>notes</td>
 <td>String</td>
-<td>A string providing extra information about a lead. Limit 2,000 characters.</td>
+<td>No</td>
+<td>Extra information about the lead. Limit 2,000 characters.</td>
 </tr>
 </tbody></table>
 
 <blockquote>
-<p>A successful response will respond with an <code>HTTP 200 OK</code> and JSON like this:</p>
+<p>A successful response will respond with an <code>HTTP 200 OK</code> and echo back the attributes we accepted:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
-    </span><span class="s2">"lead_id"</span><span class="p">:</span><span class="w"> </span><span class="mi">1234</span><span class="p">,</span><span class="w">
-    </span><span class="s2">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"affiliate"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"lead_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1234"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"valid_lead"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"sub_status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"timeframe_30"</span><span class="p">,</span><span class="w">
-    </span><span class="s2">"notes"</span><span class="p">:</span><span class="w"> </span><span class="s2">"After speaking with the customer, they will likely be moving within 30 days."</span><span class="p">,</span><span class="w">
-    </span><span class="s2">"tour_date"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w">
-    </span><span class="s2">"tour_time"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w">
-    </span><span class="s2">"tour_completed_at"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w">
-    </span><span class="s2">"moved_in_at"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w">
-    </span><span class="s2">"created_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2019-02-28T17:07:09.000-08:00"</span><span class="p">,</span><span class="w">
-    </span><span class="s2">"processed"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">
-    </span><span class="s2">"created_by"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="w">
+    </span><span class="s2">"notes"</span><span class="p">:</span><span class="w"> </span><span class="s2">"After speaking with the customer, they will likely be moving within 30 days."</span><span class="w">
 </span><span class="p">}</span><span class="w">
 </span></code></pre>
 <blockquote>
-<p>Error responses will contain JSON formatted error messages:</p>
+<p>Validation errors respond with an <code>HTTP 400</code> and JSON like this:</p>
 </blockquote>
 <pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
     </span><span class="s2">"error_code"</span><span class="p">:</span><span class="w"> </span><span class="mi">400</span><span class="p">,</span><span class="w">
     </span><span class="s2">"error_message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Validation Failed"</span><span class="p">,</span><span class="w">
     </span><span class="s2">"errors"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
         </span><span class="p">{</span><span class="w">
-            </span><span class="s2">"field"</span><span class="p">:</span><span class="w"> </span><span class="s2">"status"</span><span class="p">,</span><span class="w">
-            </span><span class="s2">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"status </span><span class="se">\"</span><span class="s2">valid_leads</span><span class="se">\"</span><span class="s2"> is not a legal status. Must be one of valid_lead, accepted, changed_community, closed, community_not_appropriate, dummy_closed, email_only, inactive, interested_later, invalid_lead, memo, move_in_commitment, move_in_canceled, moved_in, moved_in_elsewhere, moved_in_elsewhere_commitment, moved_in_regulatory_exception, moved_out, mystery_shopper, no_interest_community, not_qualified, owner_changed, provider_qualified, reported_moved_in, reported_wait_list, tour_cancelled, tour_completed, tour_confirmed, tour_scheduled, tour_rescheduling, wait_list, reserved, receiving_care, pending, sold, credited_move_in, lead_received, lead_not_received"</span><span class="w">
+            </span><span class="s2">"field"</span><span class="p">:</span><span class="w"> </span><span class="s2">"lead_id"</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"lead_id either a lead id or an affiliate lead id is required"</span><span class="w">
         </span><span class="p">}</span><span class="w">
     </span><span class="p">]</span><span class="w">
 </span><span class="p">}</span><span class="w">
 </span></code></pre><h3 id='allowed-status-and-sub-status'>Allowed Status and Sub-Status</h3>
-<p>The following is a complete set of <code>status</code> and <code>sub_status</code> pairs that we allow to be sent for updates.</p>
+<p>The following <code>status</code> and <code>sub_status</code> pairs can be sent. Where the sub-status is &quot;(none)&quot;, leave <code>sub_status</code> out of the request.</p>
 
 <table><thead>
 <tr>
@@ -897,8 +905,104 @@ You must replace <code>TOKEN_VALUE</code> with your API key.
 <td>timeframe_gt_90</td>
 </tr>
 <tr>
+<td>owner_changed</td>
+<td>(none)</td>
+</tr>
+<tr>
+<td>tour_scheduled</td>
+<td>(none)</td>
+</tr>
+<tr>
+<td>tour_scheduled</td>
+<td>virtual</td>
+</tr>
+<tr>
+<td>tour_scheduled</td>
+<td>in_person</td>
+</tr>
+<tr>
+<td>tour_rescheduling</td>
+<td>(none)</td>
+</tr>
+<tr>
+<td>tour_rescheduling</td>
+<td>virtual</td>
+</tr>
+<tr>
+<td>tour_rescheduling</td>
+<td>in_person</td>
+</tr>
+<tr>
+<td>tour_confirmed</td>
+<td>(none)</td>
+</tr>
+<tr>
+<td>tour_confirmed</td>
+<td>virtual</td>
+</tr>
+<tr>
+<td>tour_confirmed</td>
+<td>in_person</td>
+</tr>
+<tr>
+<td>tour_completed</td>
+<td>(none)</td>
+</tr>
+<tr>
+<td>tour_completed</td>
+<td>virtual</td>
+</tr>
+<tr>
+<td>tour_completed</td>
+<td>in_person</td>
+</tr>
+<tr>
+<td>wait_list</td>
+<td>(none)</td>
+</tr>
+<tr>
+<td>move_in_commitment</td>
+<td>(none)</td>
+</tr>
+<tr>
+<td>moved_in</td>
+<td>(none)</td>
+</tr>
+<tr>
+<td>moved_in</td>
+<td>resident</td>
+</tr>
+<tr>
+<td>moved_in</td>
+<td>respite</td>
+</tr>
+<tr>
+<td>community_not_appropriate</td>
+<td>(none)</td>
+</tr>
+<tr>
+<td>not_qualified</td>
+<td>too_young</td>
+</tr>
+<tr>
 <td>closed</td>
 <td>required_care_unavailable</td>
+</tr>
+<tr>
+<td>closed</td>
+<td>too_much_care</td>
+</tr>
+<tr>
+<td>closed</td>
+<td>too_independent</td>
+</tr>
+<tr>
+<td>closed</td>
+<td>too_young</td>
+</tr>
+<tr>
+<td>closed</td>
+<td>budget_too_low</td>
 </tr>
 <tr>
 <td>closed</td>
@@ -914,63 +1018,15 @@ You must replace <code>TOKEN_VALUE</code> with your API key.
 </tr>
 <tr>
 <td>invalid_lead</td>
+<td>bad_contact_information</td>
+</tr>
+<tr>
+<td>invalid_lead</td>
 <td>deceased</td>
 </tr>
 <tr>
 <td>invalid_lead</td>
-<td>bad_contact_information</td>
-</tr>
-<tr>
-<td>move_in_commitment</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>not_qualified</td>
-<td>too_young</td>
-</tr>
-<tr>
-<td>owner_changed</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>tour_completed</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>tour_confirmed</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>tour_scheduled</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>tour_rescheduling</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>wait_list</td>
-<td>N/A</td>
-</tr>
-<tr>
-<td>closed</td>
-<td>too_independent</td>
-</tr>
-<tr>
-<td>closed</td>
-<td>too_much_care</td>
-</tr>
-<tr>
-<td>closed</td>
-<td>too_young</td>
-</tr>
-<tr>
-<td>closed</td>
-<td>budget_too_low</td>
-</tr>
-<tr>
-<td>community_not_appropriate</td>
-<td>N/A</td>
+<td>vendor</td>
 </tr>
 </tbody></table>
 <h3 id='http-response-statuses'>HTTP Response Statuses</h3>
@@ -991,6 +1047,18 @@ You must replace <code>TOKEN_VALUE</code> with your API key.
 <tr>
 <td>401</td>
 <td>Unauthorized</td>
+</tr>
+<tr>
+<td>403</td>
+<td>Forbidden</td>
+</tr>
+<tr>
+<td>404</td>
+<td>Lead Not Found</td>
+</tr>
+<tr>
+<td>500</td>
+<td>Internal Server Error</td>
 </tr>
 </tbody></table>
 <h1 id='inquiries'>Inquiries</h1>

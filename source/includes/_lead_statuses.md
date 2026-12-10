@@ -1,6 +1,6 @@
 # Lead Statuses
 
-A Lead Status is a record for tracking the progress of a lead. We're interested in as much detail as you can provide. See [See Allowed Statuses](#allowed-status-and-sub-status) below to map your CRM statuses and Events on to Caring.com Lead Statuses.
+A Lead Status tells us how a lead we sent you is progressing. Send one each time the lead moves forward in your CRM, for example when a tour is scheduled or the person moves in. Use the [Allowed Status and Sub-Status](#allowed-status-and-sub-status) table below to map your CRM statuses on to Caring.com statuses.
 
 ## Creating a Lead Status
 
@@ -8,9 +8,12 @@ A Lead Status is a record for tracking the progress of a lead. We're interested 
 
 `POST https://dir.caring.com/api/v2/lead-status.json`
 
+Sandbox: For testing lead statuses, use our staging environment: `POST https://stag-dir.caring.com/api/v2/lead-status.json`
+
 ```shell
 curl "https://dir.caring.com/api/v2/lead-status.json" \
   -H "Caring-Partner: TOKEN_VALUE" \
+  -H "Content-Type: application/json" \
   -d '{
         "lead_id": "1234",
         "status": "valid_lead",
@@ -19,37 +22,31 @@ curl "https://dir.caring.com/api/v2/lead-status.json" \
     }'
 ```
 
+Set the `Content-Type` header to match the body: `application/json` for JSON, or `application/x-www-form-urlencoded` for form data.
+
 ### Request Attributes
 
-Parameter | Type | Description
---------- | ----------- | -----------
-lead_id | String | The id returned of the lead created on the API
-affiliate_lead_id | String | The id of the lead in your system. If you passed us this field on creation, you may use this param in place of `lead_id` for sending statuses. Normally, prefer `lead_id`
-status | String | One of the allowed lead statuses. [See Allowed Statuses](#allowed-status-and-sub-status)
-sub_status | String | A more granular reason for the lead status. [See Allowed Statuses](#allowed-status-and-sub-status)
-tour_time | DateTime String | An Hour of Day and a Date separated by a space. Ex: `07:00 01/31/2019`, `13:00 12/25/2019`
-notes | String | A string providing extra information about a lead. Limit 2,000 characters.
+Parameter | Type | Required | Description
+--------- | ---- | -------- | -----------
+lead_id | String | Yes, unless `affiliate_lead_id` is sent | The id of the lead, as sent to you by Caring.com. Send it as a string, for example `"1234"`.
+affiliate_lead_id | String | Yes, unless `lead_id` is sent | The id of the lead in your own system, if it was given to Caring.com when the lead was created. If you send both ids, `affiliate_lead_id` is tried first. Normally, prefer `lead_id`.
+status | String | Yes | One of the allowed lead statuses, in lower case. [See Allowed Statuses](#allowed-status-and-sub-status)
+sub_status | String | Depends on status | A more granular reason for the lead status. Leave it out for statuses that have no sub-status. Do not send `"N/A"`. [See Allowed Statuses](#allowed-status-and-sub-status)
+tour_time | DateTime String | No | The tour's time and date: a 24-hour time and a `MM/DD/YYYY` date separated by a space. Ex: `07:00 01/31/2019`, `13:00 12/25/2019`. A value in any other format is rejected and the status is not saved.
+notes | String | No | Extra information about the lead. Limit 2,000 characters.
 
-> A successful response will respond with an `HTTP 200 OK` and JSON like this:
+> A successful response will respond with an `HTTP 200 OK` and echo back the attributes we accepted:
 
 ```json
 {
-    "lead_id": 1234,
-    "source": "affiliate",
+    "lead_id": "1234",
     "status": "valid_lead",
     "sub_status": "timeframe_30",
-    "notes": "After speaking with the customer, they will likely be moving within 30 days.",
-    "tour_date": null,
-    "tour_time": "",
-    "tour_completed_at": null,
-    "moved_in_at": null,
-    "created_at": "2019-02-28T17:07:09.000-08:00",
-    "processed": false,
-    "created_by": ""
+    "notes": "After speaking with the customer, they will likely be moving within 30 days."
 }
 ```
 
-> Error responses will contain JSON formatted error messages:
+> Validation errors respond with an `HTTP 400` and JSON like this:
 
 ```json
 {
@@ -57,8 +54,8 @@ notes | String | A string providing extra information about a lead. Limit 2,000 
     "error_message": "Validation Failed",
     "errors": [
         {
-            "field": "status",
-            "message": "status \"valid_leads\" is not a legal status. Must be one of valid_lead, accepted, changed_community, closed, community_not_appropriate, dummy_closed, email_only, inactive, interested_later, invalid_lead, memo, move_in_commitment, move_in_canceled, moved_in, moved_in_elsewhere, moved_in_elsewhere_commitment, moved_in_regulatory_exception, moved_out, mystery_shopper, no_interest_community, not_qualified, owner_changed, provider_qualified, reported_moved_in, reported_wait_list, tour_cancelled, tour_completed, tour_confirmed, tour_scheduled, tour_rescheduling, wait_list, reserved, receiving_care, pending, sold, credited_move_in, lead_received, lead_not_received"
+            "field": "lead_id",
+            "message": "lead_id either a lead id or an affiliate lead id is required"
         }
     ]
 }
@@ -66,32 +63,44 @@ notes | String | A string providing extra information about a lead. Limit 2,000 
 
 ### Allowed Status and Sub-Status
 
-The following is a complete set of `status` and `sub_status` pairs that we allow to be sent for updates.
+The following `status` and `sub_status` pairs can be sent. Where the sub-status is "(none)", leave `sub_status` out of the request.
 
 Status | Sub Status
 ------ | ----------
 valid_lead | timeframe_30
 valid_lead | timeframe_90
 valid_lead | timeframe_gt_90
+owner_changed | (none)
+tour_scheduled | (none)
+tour_scheduled | virtual
+tour_scheduled | in_person
+tour_rescheduling | (none)
+tour_rescheduling | virtual
+tour_rescheduling | in_person
+tour_confirmed | (none)
+tour_confirmed | virtual
+tour_confirmed | in_person
+tour_completed | (none)
+tour_completed | virtual
+tour_completed | in_person
+wait_list | (none)
+move_in_commitment | (none)
+moved_in | (none)
+moved_in | resident
+moved_in | respite
+community_not_appropriate | (none)
+not_qualified | too_young
 closed | required_care_unavailable
+closed | too_much_care
+closed | too_independent
+closed | too_young
+closed | budget_too_low
 closed | received_lead_previously
 closed | deceased
 invalid_lead | unable_to_contact
-invalid_lead | deceased
 invalid_lead | bad_contact_information
-move_in_commitment| N/A
-not_qualified | too_young
-owner_changed | N/A
-tour_completed | N/A
-tour_confirmed | N/A
-tour_scheduled | N/A
-tour_rescheduling | N/A
-wait_list | N/A
-closed | too_independent
-closed | too_much_care
-closed | too_young
-closed | budget_too_low
-community_not_appropriate | N/A
+invalid_lead | deceased
+invalid_lead | vendor
 
 ### HTTP Response Statuses
 
@@ -100,3 +109,6 @@ Status | Description
 200 | Success
 400 | Validation Failed
 401 | Unauthorized
+403 | Forbidden
+404 | Lead Not Found
+500 | Internal Server Error
