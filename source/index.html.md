@@ -46,8 +46,7 @@ You must replace <code>TOKEN_VALUE</code> with your API key.
 
 # Testing Sandbox
 
-For testing and debugging, we maintain a fully featured testing sandbox. To use the sandbox replace the hostname `dir.caring.com` with `sandbox-dir.caring.com`.
-
+For testing and debugging, we maintain a fully featured testing sandbox. To use the sandbox replace the hostname `dir.caring.com` with `sandbox-dir.caring.com`. Lead statuses have their own sandbox endpoint, listed under [Creating a Lead Status](#creating-a-lead-status).
 > Example request to the Sandbox environment:
 
 ```shell
@@ -64,6 +63,7 @@ Error Code | Meaning
 ---------- | -------
 400 | Bad Request -- Your request is malformed.
 401 | Unauthorized -- Your API key is wrong, or you're trying to be sneaky.
+403 | Forbidden -- Your API key is valid but is not enabled for this endpoint. Contact us to enable it.
 404 | Not Found -- The requested resource was not found.
 406 | Not Acceptable -- You requested a format that we don't support.
 422 | Unprocessable Entity -- There was a validation error in your request. See the returned error messages.
