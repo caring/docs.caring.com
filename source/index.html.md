@@ -47,6 +47,7 @@ You must replace <code>TOKEN_VALUE</code> with your API key.
 # Testing Sandbox
 
 For testing and debugging, we maintain a fully featured testing sandbox. To use the sandbox replace the hostname `dir.caring.com` with `sandbox-dir.caring.com`. Lead statuses have their own sandbox endpoint, listed under [Creating a Lead Status](#creating-a-lead-status).
+
 > Example request to the Sandbox environment:
 
 ```shell

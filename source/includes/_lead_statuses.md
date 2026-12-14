@@ -61,6 +61,16 @@ notes | String | No | Extra information about the lead. Limit 2,000 characters.
 }
 ```
 
+> Some errors use a second shape, with `statusCode`, `message` and `error`. `message` may be a string or an array of strings. For example, when `lead_id` is sent as a decimal number such as `1234.5`:
+
+```json
+{
+    "statusCode": 400,
+    "message": ["lead_id must be a string"],
+    "error": "Bad Request"
+}
+```
+
 ### Allowed Status and Sub-Status
 
 The following `status` and `sub_status` pairs can be sent. Where the sub-status is "(none)", leave `sub_status` out of the request.
