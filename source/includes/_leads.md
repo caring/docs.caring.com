@@ -1,6 +1,6 @@
 # Leads
 
-A lead is the record for tracking customer interest for a resosource in the Caring.com catalog. For tracking we allow an `affiliate_lead_id` parameter to be passed so you can conveneiently use your internal record IDs to lookup a lead record or provide a status updates.
+A lead is the record for tracking customer interest for a resource in the Caring.com catalog. For tracking we allow an `affiliate_lead_id` parameter to be passed so you can conveniently use your internal record IDs to look up a lead record.
 
 ## Creating a Lead
 
