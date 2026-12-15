@@ -324,7 +324,7 @@
 You must replace <code>TOKEN_VALUE</code> with your API key.
 </aside>
 <h1 id='testing-sandbox'>Testing Sandbox</h1>
-<p>For testing and debugging, we maintain a fully featured testing sandbox. To use the sandbox replace the hostname <code>dir.caring.com</code> with <code>sandbox-dir.caring.com</code>. Lead statuses have their own sandbox endpoint, listed under <a href="#creating-a-lead-status">Creating a Lead Status</a>.</p>
+<p>For testing and debugging, we maintain a fully featured testing sandbox. To use the sandbox replace the hostname <code>dir.caring.com</code> with <code>sandbox-dir.caring.com</code>.</p>
 
 <blockquote>
 <p>Example request to the Sandbox environment:</p>
@@ -800,8 +800,6 @@ You must replace <code>TOKEN_VALUE</code> with your API key.
 <p>A Lead Status tells us how a lead we sent you is progressing. Send one each time the lead moves forward in your CRM, for example when a tour is scheduled or the person moves in. Use the <a href="#allowed-status-and-sub-status">Allowed Status and Sub-Status</a> table below to map your CRM statuses on to Caring.com statuses.</p>
 <h2 id='creating-a-lead-status'>Creating a Lead Status</h2><h3 id='http-request'>HTTP Request</h3>
 <p><code>POST https://dir.caring.com/api/v2/lead-status.json</code></p>
-
-<p>Sandbox: For testing lead statuses, use our staging environment: <code>POST https://stag-dir.caring.com/api/v2/lead-status.json</code></p>
 <pre class="highlight shell tab-shell"><code>curl <span class="s2">"https://dir.caring.com/api/v2/lead-status.json"</span> <span class="se">\</span>
   -H <span class="s2">"Caring-Partner: TOKEN_VALUE"</span> <span class="se">\</span>
   -H <span class="s2">"Content-Type: application/json"</span> <span class="se">\</span>
